@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoiceScript — Transkrip Suara</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header>
+  <div class="logo">Voice<span>Script</span></div>
+  <div class="badge">Transkrip Suara</div>
+</header>
+
+<div class="main-card">
+
+  <!-- TAB NAV -->
+  <div class="tab-nav">
+    <button class="tab-btn active" data-tab="mic">
+      <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+      Rekam Mikrofon
+    </button>
+    <button class="tab-btn" data-tab="file">
+      <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Upload File Audio
+    </button>
+  </div>
+
+  <!-- TAB MIC -->
+  <div class="tab-panel active" id="tab-mic">
+    <div class="top-section">
+      <div class="mic-wrap" id="micWrap">
+        <div class="ring ring-1"></div><div class="ring ring-2"></div><div class="ring ring-3"></div>
+        <button class="mic-btn" id="micBtn">
+          <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+        </button>
+      </div>
+      <div class="status-row"><div class="dot" id="statusDot"></div><span id="statusText">Siap merekam</span></div>
+      <div class="waveform" id="waveform"></div>
+      <div class="lang-row">
+        <span>Bahasa:</span>
+        <select id="langSelect">
+          <option value="id-ID">🇮🇩 Indonesia</option>
+          <option value="en-US">🇺🇸 English (US)</option>
+          <option value="en-GB">🇬🇧 English (UK)</option>
+          <option value="ja-JP">🇯🇵 日本語</option>
+          <option value="ko-KR">🇰🇷 한국어</option>
+          <option value="zh-CN">🇨🇳 普通话</option>
+          <option value="ar-SA">🇸🇦 العربية</option>
+          <option value="fr-FR">🇫🇷 Français</option>
+          <option value="de-DE">🇩🇪 Deutsch</option>
+          <option value="es-ES">🇪🇸 Español</option>
+        </select>
+      </div>
+      <div class="no-support" id="noSupport">⚠️ Browser tidak mendukung Web Speech API. Gunakan Chrome atau Edge.</div>
+    </div>
+  </div>
+
+  <!-- TAB FILE -->
+  <div class="tab-panel" id="tab-file">
+    <div class="file-section">
+
+      <div style="display:flex;align-items:center;gap:10px;background:rgba(79,255,176,0.07);border:1px solid rgba(79,255,176,0.25);border-radius:12px;padding:12px 16px;margin-bottom:10px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin:round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span style="font-size:0.82rem;color:var(--accent);font-weight:600;">Whisper AI berjalan langsung di browser — tanpa API Key, tanpa server!</span>
+      </div>
+      <p class="apikey-hint" style="margin-bottom:18px;">Model Whisper akan diunduh (~40 MB) saat pertama kali digunakan dan disimpan di cache browser kamu.</p>
+
+      <!-- DROP ZONE -->
+      <div class="drop-zone" id="dropZone">
+        <input type="file" id="fileInput" accept="audio/*,video/mp4,video/webm" />
+        <div class="drop-icon">
+          <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        </div>
+        <div class="drop-title">Seret & Lepas File Audio di Sini</div>
+        <div class="drop-sub">atau klik untuk memilih file dari perangkat kamu</div>
+        <div class="drop-formats">
+          <span class="format-tag">MP3</span><span class="format-tag">WAV</span>
+          <span class="format-tag">M4A</span><span class="format-tag">OGG</span>
+          <span class="format-tag">WEBM</span><span class="format-tag">FLAC</span>
+          <span class="format-tag">MP4</span><span class="format-tag">OPUS</span>
+        </div>
+      </div>
+
+      <!-- AUDIO PLAYER -->
+      <div class="audio-player" id="audioPlayer">
+        <div class="audio-file-info">
+          <div class="file-icon">
+            <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </div>
+          <div class="file-meta">
+            <div class="file-name" id="audioFileName">—</div>
+            <div class="file-size" id="audioFileSize">—</div>
+          </div>
+          <button class="remove-file" id="removeFile" title="Hapus file">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <audio id="audioEl" controls></audio>
+        <button class="btn-transcribe" id="transcribeBtn">✦ Transkripsi dengan Whisper (In-Browser)</button>
+      </div>
+
+      <!-- PROGRESS -->
+      <div class="transcribe-progress" id="transcribeProgress">
+        <div class="progress-label"><div class="spinner"></div><span id="progressLabel">Mengunggah file audio...</span></div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill"></div></div>
+      </div>
+
+      <div class="info-box" id="fileInfoBox"></div>
+    </div>
+  </div>
+
+  <!-- TRANSCRIPT SHARED -->
+  <div class="transcript-section">
+    <div class="transcript-header">
+      <span class="transcript-label">Hasil Transkrip</span>
+      <div class="action-btns">
+        <button class="btn-sm" id="copyBtn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Salin
+        </button>
+        <button class="btn-sm danger" id="clearBtn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+          Hapus
+        </button>
+      </div>
+    </div>
+    <div id="transcriptBox" contenteditable="true" spellcheck="false"
+      data-placeholder="Hasil transkrip akan muncul di sini — dari rekaman mikrofon maupun file audio..."></div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-value" id="wordCount">0</div><div class="stat-label">Kata</div></div>
+    <div class="stat"><div class="stat-value" id="charCount">0</div><div class="stat-label">Karakter</div></div>
+    <div class="stat"><div class="stat-value" id="timerDisplay">00:00</div><div class="stat-label">Durasi</div></div>
+  </div>
+
+  <!-- BOTTOM -->
+  <div class="bottom-controls">
+    <button class="btn-main btn-record" id="recordBtn">▶ Mulai Rekam</button>
+    <button class="btn-main btn-download" id="downloadBtn">⬇ Unduh .txt</button>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
